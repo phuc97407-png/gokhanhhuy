@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum InventoryType {
+  IMPORT
+  EXPORT
+}
+
+enum PaymentMethod {
+  COD
+  BANK_TRANSFER
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum OrderStatus {
+  NEW
+  AWAITING_PAYMENT
+  PAID
+  PROCESSING
+  SHIPPING
+  DELIVERED
+}
+
+enum CategoryAxis {
+  SPACE
+  PRODUCT_TYPE
+}
+
+enum AppSettingKey {
+  PRIMARY_COLOR
+  HOME_BANNERS
+  HOME_VIDEO_URL
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  parentId    String?
+  axis        CategoryAxis @default(PRODUCT_TYPE)
+  sortOrder   Int       @default(0)
+  products    Product[]
+  parent      Category? @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryTree")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([axis, sortOrder])
+  @@index([parentId])
+}
+
+model Product {
+  id          String           @id @default(cuid())
+  name        String
+  slug        String           @unique
+  description String?
+  categoryId  String
+  weight      Float?
+  length      Float?
+  width       Float?
+  height      Float?
+  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants    ProductVariant[]
+  images      Image[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model ProductVariant {
+  id            String         @id @default(cuid())
+  productId     String
+  color         String
+  material      String
+  price         Decimal        @db.Decimal(12, 2)
+  stock         Int            @default(0)
+  sku           String         @unique
+  product       Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  inventoryLogs InventoryLog[]
+  orderItems    OrderItem[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Image {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model InventoryLog {
+  id        String        @id @default(cuid())
+  variantId String
+  quantity  Int
+  type      InventoryType
+  note      String?
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+}
+
+model Order {
+  id             String        @id @default(cuid())
+  orderCode      String        @unique
+  customerName   String
+  customerPhone  String
+  customerAddress String
+  note           String?
+  paymentMethod  PaymentMethod
+  paymentStatus  PaymentStatus @default(PENDING)
+  orderStatus    OrderStatus   @default(NEW)
+  totalAmount    Decimal       @db.Decimal(12, 2)
+  paidAt         DateTime?
+  items          OrderItem[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model OrderItem {
+  id           String    @id @default(cuid())
+  orderId      String
+  variantId    String
+  quantity     Int
+  unitPrice    Decimal   @db.Decimal(12, 2)
+  productName  String
+  variantLabel String
+  order        Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant      ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+}
+
+model AppSetting {
+  key       AppSettingKey @id
+  value     Json
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+enum ConsultationStatus {
+  NEW
+  CONTACTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ConsultationType {
+  FURNITURE
+  RENOVATION
+  CONSULTATION
+}
+
+model Consultation {
+  id            String             @id @default(cuid())
+  code          String             @unique
+  customerName  String
+  customerPhone String
+  customerEmail String?
+  address       String?
+  type          ConsultationType   @default(CONSULTATION)
+  status        ConsultationStatus @default(NEW)
+  budget        String?
+  area          String?
+  style         String?
+  message       String
+  preferredDate String?
+  adminNote     String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+}
