@@ -95,6 +95,16 @@ const protectionRules: ProtectionRule[] = [
     forbiddenCode: "ADMIN_API_FORBIDDEN",
     forbiddenMessage: "Can quyen admin de truy cap API quan tri",
   },
+  {
+    id: "consultations-item-patch",
+    priority: 65,
+    type: "mutating-admin-api",
+    pathRegex: /^\/api\/admin\/consultations\/[^/]+$/,
+    methods: ["PATCH"],
+    match: "regex",
+    forbiddenCode: "ADMIN_API_FORBIDDEN",
+    forbiddenMessage: "Can quyen admin de truy cap API quan tri",
+  },
 ];
 
 function matchesMutatingRule(

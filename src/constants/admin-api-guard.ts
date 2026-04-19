@@ -49,6 +49,13 @@ export const adminApiGuardRules: AdminApiGuardRuleItem[] = [
     methods: "PATCH",
     note: "Chỉ yêu cầu khi bật enforcement mutating API",
   },
+  {
+    id: "consultations-item-patch",
+    label: "Cập nhật tư vấn",
+    endpoint: "/api/admin/consultations/:id",
+    methods: "PATCH",
+    note: "Chỉ yêu cầu khi bật enforcement mutating API",
+  },
 ];
 
 const guardRuleHintById: Record<string, string> = {

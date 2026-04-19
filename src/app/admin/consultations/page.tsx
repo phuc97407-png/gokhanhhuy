@@ -91,7 +91,7 @@ export default function AdminConsultationsPage() {
   async function handleSave(id: string) {
     setSaving(true);
     try {
-      await fetch(`/api/consultations/${id}`, {
+      await fetch(`/api/admin/consultations/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: editStatus, adminNote: editNote }),
